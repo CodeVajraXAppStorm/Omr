@@ -60,12 +60,12 @@ $('#add').onclick=async()=>{const title=await askTitle();if(!title)return;const 
 function show(){
   $('#where').textContent=folder?'Saving to '+folder.name:'';
   const words=$('#find').value.toLowerCase().split(/\s+/).filter(Boolean),on=$('#cal').value.split('-').reverse().join('/'),L=$('#list');L.innerHTML=items.length?'':'<p class="item">No papers yet. Tap Add paper.</p>';
-  const found=items.filter(x=>(!on||dmy(x.date)==on)&&(!$('#fsub').value||(x.sub||'Other')==$('#fsub').value)&&words.every(w=>(x.title+' '+dmy(x.date)+' '+x.date).toLowerCase().includes(w)));
+  const found=items.filter(x=>!x.test&&(!on||dmy(x.date)==on)&&(!$('#fsub').value||(x.sub||'Other')==$('#fsub').value)&&words.every(w=>(x.title+' '+dmy(x.date)+' '+x.date).toLowerCase().includes(w)));
   if(items.length)L.innerHTML=`<p>${found.length} papers</p>`;
   found.forEach(x=>{const e=document.createElement('div');e.className='item';
     e.innerHTML=`<b>${esc(x.title)}</b><div>${x.date} ${esc(x.result||'')}</div><img src="${x.img}"><div class="row"><button>Share</button><button>Delete</button>${x.result?'<button class="m">Mistakes</button><button class="pdf">Result PDF</button>':''}</div>`;
     const [s,r]=e.querySelectorAll('button');
-    s.onclick=()=>F.share({text:x.title+' '+(x.result||''),uri:x.uri});
+    s.onclick=()=>F.share({text:x.title+' '+(x.result||''),uri:x.uri.startsWith('p_')?undefined:x.uri});
     r.onclick=async()=>{if(!await modal('<p>Delete this paper and its photo?</p>',['Delete']))return;
       try{await F.remove({uri:x.uri})}catch(_){}items=items.filter(y=>y!==x);persist();show()};
     if(x.result){e.querySelector('.m').onclick=()=>modal(`<h3>${esc(x.title)}</h3>`+mistakes(x),['OK']);
@@ -77,7 +77,7 @@ async function pdf(x){
   try{const r=await F.pdf({tree:folder.uri,name:x.title.replace(/[^\p{L}\p{N} _-]/gu,'')+'_result.pdf',text});
     await F.share({text:x.title,uri:r.uri,type:'application/pdf'})}catch(e){tell('PDF could not be made.')}}
 function chart(){
-  const s=$('#psub').value,rows=items.filter(x=>x.result&&(!s||(x.sub||'Other')==s)).reverse();
+  const s=$('#psub').value,rows=items.filter(x=>x.result&&!x.test&&(!s||(x.sub||'Other')==s)).reverse();
   $('#chart').innerHTML=rows.map(x=>{const m=x.result.match(/: (-?[\d.]+)\/(\d+)/),p=Math.round(m[1]/m[2]*100);
     return `<div class="item"><b>${p}%</b> ${esc(x.title)}<br><small>${x.date}</small><div class="bar" style="width:${Math.max(p,1)}%"></div></div>`}).join('')||'<p class="item">No results yet. Check an OMR to see progress.</p>'}
 function listKeys(){$('#keys').innerHTML='<option value="">Saved keys</option>'+keys.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join('')}
@@ -149,7 +149,7 @@ const main=$('main');[0,1,2].forEach(i=>$('#t'+i).onclick=()=>main.scrollTo({lef
 main.onscroll=()=>[0,1,2].forEach(i=>$('#t'+i).classList.toggle('on',i==Math.round(main.scrollLeft/main.clientWidth)));
 $('#count').onchange=grid;$('#fsub').onchange=show;$('#psub').onchange=chart;listKeys();
 const App=Capacitor.registerPlugin('App');
-App.addListener?.('backButton',()=>{if(d.open){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()}else if(main.scrollLeft>9)main.scrollTo({left:0});else App.exitApp()});
+App.addListener?.('backButton',()=>{if(!d.open&&!menu.hidden)menu.hidden=true;else if(!d.open&&!page.hidden)closePage();else if(d.open){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()}else if(main.scrollLeft>9)main.scrollTo({left:0});else App.exitApp()});
 $('#find').oninput=$('#cal').onchange=show;$('#all').onclick=()=>{$('#cal').value='';show()};$('#folder').onclick=pickFolder;
 $('#restore').onclick=async()=>{const n=await pickFolder();if(n!==undefined)tell(n?`Restored ${n} papers.`:'No new papers found in this folder.')};
 grid();show();if(folder)sync();
