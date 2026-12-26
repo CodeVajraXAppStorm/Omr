@@ -80,12 +80,12 @@ function chart(){
   const s=$('#psub').value,rows=items.filter(x=>x.result&&!x.test&&(!s||(x.sub||'Other')==s)).reverse();
   $('#chart').innerHTML=rows.map(x=>{const m=x.result.match(/: (-?[\d.]+)\/(\d+)/),p=Math.round(m[1]/m[2]*100);
     return `<div class="item"><b>${p}%</b> ${esc(x.title)}<br><small>${x.date}</small><div class="bar" style="width:${Math.max(p,1)}%"></div></div>`}).join('')||'<p class="item">No results yet. Check an OMR to see progress.</p>'}
-function listKeys(){$('#keys').innerHTML='<option value="">Saved keys</option>'+keys.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join('')}
+function listKeys(){$('#keys').innerHTML='<option value="" hidden>Saved keys</option><option value="new">New</option>'+keys.map((k,i)=>`<option value="${i}">${esc(k.name)}</option>`).join('')}
 $('#saveKey').onclick=async()=>{const total=+$('#count').value;
   if(key.slice(0,total).filter(Boolean).length<total)return tell('Fill all answers first.');
   if(!await modal('<h3>Key name</h3><input id="kn" placeholder="Sunday test Physics">',['Save']))return;
   const name=$('#kn').value.trim()||'Key '+(keys.length+1);keys=keys.filter(k=>k.name!=name);keys.push({name,answers:key.slice(0,total)});listKeys();persist()};
-$('#keys').onchange=()=>{const k=keys[$('#keys').value];if(!k)return;key=[...k.answers];$('#count').value=k.answers.length;grid()};
+$('#keys').onchange=()=>{if($('#keys').value=='new'){key=[];$('#keys').value='';grid();return}const k=keys[$('#keys').value];if(!k)return;key=[...k.answers];$('#count').value=k.answers.length;grid()};
 
 function grid(){const g=$('#grid');g.innerHTML='';
   for(let i=0;i<+$('#count').value;i++){const b=document.createElement('button');b.textContent=(i+1)+' '+(key[i]||'');if(key[i])b.className='f';
