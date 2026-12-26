@@ -25,7 +25,7 @@ public class FolderPlugin extends Plugin {
     try {
       Uri t = Uri.parse(c.getString("tree"));
       Uri dir = DocumentsContract.buildDocumentUriUsingTree(t, DocumentsContract.getTreeDocumentId(t));
-      Uri f = DocumentsContract.createDocument(getContext().getContentResolver(), dir, "image/jpeg", c.getString("name"));
+      Uri f = DocumentsContract.createDocument(getContext().getContentResolver(), dir, c.getString("type", "image/jpeg"), c.getString("name"));
       try (OutputStream o = getContext().getContentResolver().openOutputStream(f)) {
         o.write(Base64.decode(c.getString("data"), Base64.DEFAULT));
       }
