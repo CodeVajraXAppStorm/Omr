@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OMR Checker</title><style>
+:root{--ink:#14213d;--blue:#1d4ed8;--line:#d5dbe5;--bg:#f4f6f9}
+*{box-sizing:border-box;margin:0}body{font:16px/1.45 sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:flex;flex-direction:column}
+header{background:var(--ink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 0}h1{font-size:19px}small{opacity:.7}
+nav{display:flex;margin-top:8px}nav button{flex:1;background:none;color:#fff;border:0;border-bottom:3px solid transparent;border-radius:0;margin:0}nav .on{border-color:#60a5fa}
+main{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0}section{flex:0 0 100%;overflow-y:auto;scroll-snap-align:start;padding:16px}
+button,input,select{font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%;margin-top:8px}
+.p{background:var(--blue);border-color:var(--blue);color:#fff}.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 40%}.bar{height:10px;background:var(--blue);border-radius:4px;margin-top:6px}
+.item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}.item img{max-width:100%;max-height:140px;display:block}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}#grid button{margin:0;padding:8px 0}#grid .f{border-color:var(--blue);background:#e8efff}
+dialog{margin:auto;width:92%;max-height:90vh;border:0;border-radius:12px;padding:18px;color:var(--ink)}dialog::backdrop{background:#0008}
+canvas{width:100%;margin-top:8px}label.o{display:flex;gap:12px;padding:10px;font-size:18px}label.o input{width:22px;margin:0;accent-color:var(--blue)}
+</style></head><body>
+<header><h1>OMR Checker</h1><small id="where"></small><nav><button id="t0" class="on">My papers</button><button id="t1">Check OMR</button><button id="t2">Progress</button></nav></header>
+<main>
+<section><button class="p" id="add">Add paper</button><input id="find" placeholder="Search title or date (26/12/2026)"><div class="row"><input id="cal" type="date" aria-label="Show papers of this date"><button id="all">All dates</button></div><select id="fsub"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option><option>Other</option></select><div id="list"></div><button id="restore">Restore history</button><button id="folder">Change folder</button></section>
+<section><select id="count"><option>25</option><option>30</option><option>50</option><option>80</option><option>100</option></select>
+<div class="row"><select id="keys"></select><button id="saveKey">Save key</button></div><button id="scanKey">Scan typed answer key</button><p>Or tap a number to fill the key.</p><div id="grid"></div>
+<button class="p" id="check">Save key and check my OMR</button></section>
+<section><select id="psub"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Maths</option><option>Biology</option><option>Other</option></select><div id="chart"></div></section>
+</main><dialog id="d"></dialog>
+<script src="vendor/capacitor.js"></script><script src="vendor/tesseract.min.js"></script><script src="app.js"></script></body></html>
